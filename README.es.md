@@ -27,7 +27,7 @@ Los cambios hechos en los auriculares, por ejemplo con los botones, se ven al in
 ## Requisitos
 
 - Linux con BlueZ, sesión de usuario de systemd, GTK 4 y libadwaita ≥ 1.7. Sirven Fedora 42+, Debian 13, Ubuntu 25.04+ y Arch Linux.
-- GNOME Shell 48–50 para la extensión de la barra superior. La app funciona en cualquier escritorio.
+- GNOME Shell 48–51 para la extensión de la barra superior. La app funciona en cualquier escritorio.
 - Auriculares emparejados y conectados desde los ajustes de Bluetooth del sistema.
 - Opcional: `speech-dispatcher` (`spd-say`) o Piper (ver [Voz natural](#voz-natural-para-el-saludo-diario-opcional)) para el saludo de voz diario.
 

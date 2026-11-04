@@ -16,7 +16,7 @@ Everything is Rust (Cargo workspace), except the GNOME Shell extension, which mu
 - `crates/opensound-daemon/src/main.rs`: session D-Bus service `io.github.cpujp.OpenSound` (zbus). A single worker thread owns the link, polls BlueZ for a connected headset and sends queued frames. Methods: `GetState() → s`, `Set(s key, s value_json)`, signal `StateChanged(s)`.
 - `crates/opensound-gtk/src/main.rs`: GTK 4 / libadwaita app (`opensound`, app ID `io.github.cpujp.OpenSound.App`), a D-Bus client of the daemon.
 - `crates/opensound-gtk/src/find_eq.rs`: the "Encontrar su ecualizador" listening test.
-- `gnome-extension/opensound@cpujp.github.io/`: GNOME Shell 48–50 extension (ES modules), a D-Bus client of the daemon.
+- `gnome-extension/opensound@cpujp.github.io/`: GNOME Shell 48–51 extension (ES modules), a D-Bus client of the daemon.
 - `data/`: systemd user unit, D-Bus activation file, desktop file and AppStream metainfo.
 - `packaging/`: Fedora spec and the RPM / tarball build scripts used by CI and releases.
 - `docs/PROTOCOL.md`: byte-level protocol reference. **Keep it in sync with `protocol.rs`.**

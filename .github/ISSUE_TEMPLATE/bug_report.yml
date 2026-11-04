@@ -23,7 +23,7 @@ body:
     id: system
     attributes:
       label: Distribution and GNOME version
-      placeholder: Fedora 44, GNOME 50
+      placeholder: Fedora 45, GNOME 51
     validations:
       required: true
   - type: textarea

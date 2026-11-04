@@ -314,7 +314,7 @@ class PanelButton extends PanelMenu.Button {
         this._ambientItem.visible = this._voiceItem.visible = noise && ambient;
         if (!this._dragging)
             this._slider.value = (s.ambient_level ?? 0) / AMBIENT_MAX;
-        // setToggleState emits "toggled" on GNOME 50; _syncing keeps that from echoing back to the headset
+        // setToggleState emits "toggled" since GNOME 50; _syncing keeps that from echoing back to the headset
         this._syncing = true;
         this._voiceItem.setToggleState(!!s.ambient_voice);
         this._syncing = false;

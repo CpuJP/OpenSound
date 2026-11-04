@@ -30,7 +30,7 @@ Changes made on the headphones themselves, for example with the buttons, appear 
 ## Requirements
 
 - Linux with BlueZ, a systemd user session, GTK 4 and libadwaita ≥ 1.7. Fedora 42+, Debian 13, Ubuntu 25.04+ and Arch Linux qualify.
-- GNOME Shell 48–50 for the top-bar extension. The app works on any desktop.
+- GNOME Shell 48–51 for the top-bar extension. The app works on any desktop.
 - The headphones must be paired and connected through the normal Bluetooth settings.
 - Optional: `speech-dispatcher` (`spd-say`) or Piper (see [Natural voice](#natural-voice-for-the-daily-greeting-optional)) for the spoken daily greeting.
 
