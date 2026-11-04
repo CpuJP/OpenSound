@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-03
+
+### Added
+
+- The GNOME Shell extension supports GNOME Shell 51.
+
 ## [0.5.0] - 2026-10-22
 
 ### Added
