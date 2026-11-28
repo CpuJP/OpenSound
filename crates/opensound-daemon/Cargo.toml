@@ -13,3 +13,4 @@ opensound-core.workspace = true
 serde_json.workspace = true
 libc = "0.2"
 zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+rust-i18n = "3"
