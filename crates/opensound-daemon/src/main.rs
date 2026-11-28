@@ -18,6 +18,9 @@ use opensound_core::protocol::{self, State};
 use zbus::blocking::Connection;
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 
+rust_i18n::i18n!("../../locales", fallback = "en");
+use rust_i18n::t;
+
 use link::Link;
 
 const BUS_NAME: &str = "io.github.cpujp.OpenSound";
@@ -92,11 +95,11 @@ impl Daemon {
         drop(sent);
         let Some(critical) = alert else { return };
         let (summary, icon) = if critical {
-            ("Batería de los auriculares crítica", "battery-level-0-symbolic")
+            (t!("Critical headphones battery").into_owned(), "battery-level-0-symbolic")
         } else {
-            ("Batería de los auriculares baja", "battery-level-10-symbolic")
+            (t!("Low headphones battery").into_owned(), "battery-level-10-symbolic")
         };
-        let body = format!("Queda un {level} %. Conecta los auriculares para cargarlos.");
+        let body = t!("%{level} % left. Connect the headphones to charge them.", level = level).into_owned();
         let hints: HashMap<&str, zbus::zvariant::Value> =
             HashMap::from([("urgency", zbus::zvariant::Value::U8(if critical { 2 } else { 1 }))]);
         if let Some(bus) = self.bus.get() {
@@ -281,6 +284,7 @@ fn find_headset(system: &Connection) -> zbus::Result<Option<(String, String)>> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    rust_i18n::set_locale(&opensound_core::detect_locale());
     let (tx, rx) = mpsc::channel();
     let daemon = Arc::new(Daemon {
         state: Mutex::default(),

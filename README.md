@@ -27,6 +27,14 @@ Changes made on the headphones themselves, for example with the buttons, appear 
 
 **Tested hardware:** WH-1000XM5, firmware 2.5.1. Other models that use the same protocol may work partially. Reports are welcome.
 
+## Localization
+
+The app, the daemon notifications and the GNOME Shell extension follow the system
+locale (`LC_ALL`, `LC_MESSAGES`, `LANG`) and fall back to English. Available
+languages: English, Spanish and German. Translations live in `locales/*.json`
+(the extension carries its own copy of the same strings); add a language by
+adding a file and listing it in `opensound_core::detect_locale`.
+
 ## Requirements
 
 - Linux with BlueZ, a systemd user session, GTK 4 and libadwaita ≥ 1.7. Fedora 42+, Debian 13, Ubuntu 25.04+ and Arch Linux qualify.
