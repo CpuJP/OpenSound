@@ -13,19 +13,25 @@ use serde_json::{json, Value};
 
 mod find_eq;
 
+rust_i18n::i18n!("../../locales", fallback = "en");
+use rust_i18n::t;
+
+fn init_locale() {
+    rust_i18n::set_locale(&opensound_core::detect_locale());
+}
+
 const APP_ID: &str = "io.github.cpujp.OpenSound.App";
 const BUS_NAME: &str = "io.github.cpujp.OpenSound";
 const OBJ_PATH: &str = "/io/github/cpujp/OpenSound";
 /// Icons the top-bar indicator can use: (icon name, label).
 const PANEL_ICONS: [(&str, &str); 5] = [
-    ("audio-headphones-symbolic", "Auriculares"),
-    ("audio-headset-symbolic", "Auriculares con micrófono"),
-    ("audio-speakers-symbolic", "Altavoces"),
-    ("audio-x-generic-symbolic", "Nota musical"),
+    ("audio-headphones-symbolic", "Headphones"),
+    ("audio-headset-symbolic", "Headset"),
+    ("audio-speakers-symbolic", "Speakers"),
+    ("audio-x-generic-symbolic", "Musical note"),
     ("bluetooth-symbolic", "Bluetooth"),
 ];
-const NC_MODES: [(&str, &str); 3] =
-    [("nc", "Supresión de ruido"), ("ambient", "Sonido ambiente"), ("off", "Desactivado")];
+const NC_MODES: [(&str, &str); 3] = [("nc", "Noise cancelling"), ("ambient", "Ambient sound"), ("off", "Off")];
 
 struct Ui {
     window: adw::ApplicationWindow,
@@ -92,11 +98,11 @@ impl Ui {
         if self.alert_open.replace(true) {
             return;
         }
-        let d = adw::AlertDialog::new(Some("Confirmar cambio"), Some(&alert.text));
+        let d = adw::AlertDialog::new(Some(t!("Confirm change").as_ref()), Some(&alert.text));
         if !alert.confirm_only {
-            d.add_response("cancel", "Cancelar");
+            d.add_response("cancel", t!("Cancel").as_ref());
         }
-        d.add_response("ok", "Aceptar");
+        d.add_response("ok", t!("Accept").as_ref());
         d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
         d.set_default_response(Some("ok"));
         d.set_close_response(if alert.confirm_only { "ok" } else { "cancel" });
@@ -137,18 +143,18 @@ impl Ui {
             }
         }
         if !s.connected {
-            self.status.set_title("Desconectado");
-            self.status.set_subtitle("Esperando auriculares…");
+            self.status.set_title(t!("Disconnected").as_ref());
+            self.status.set_subtitle(t!("Waiting for headphones…").as_ref());
             self.syncing.set(false);
             return;
         }
         if let Some(alert) = &s.alert {
             self.show_alert(alert);
         }
-        self.status.set_title(s.model.as_deref().or(s.name.as_deref()).unwrap_or("Auriculares"));
+        self.status.set_title(s.model.as_deref().or(s.name.as_deref()).unwrap_or(t!("Headphones").as_ref()));
         self.status.set_subtitle(s.address.as_deref().unwrap_or(""));
         if let Some(level) = s.battery {
-            let charging = if s.charging == Some(true) { " · cargando" } else { "" };
+            let charging = if s.charging == Some(true) { format!(" · {}", t!("charging")) } else { String::new() };
             self.battery.set_subtitle(&format!("{level} %{charging}"));
             self.battery_bar.set_value(level.into());
         }
@@ -170,7 +176,7 @@ impl Ui {
             row.set_sensitive(custom);
         }
         if let Some(lang) = &s.voice_language {
-            self.voice.set_subtitle(&format!("Idioma: {lang}"));
+            self.voice.set_subtitle(t!("Language: %{lang}", lang = lang).as_ref());
         }
         for (row, key, values) in &self.combos {
             // option lists the headset reports replace the built-in ones
@@ -183,7 +189,7 @@ impl Ui {
                 if *opts != *values.borrow() {
                     let labels: Vec<String> = opts
                         .iter()
-                        .map(|o| protocol::label(table, *o).map_or_else(|| format!("0x{o:02x}"), str::to_owned))
+                        .map(|o| protocol::label(table, *o).unwrap_or_else(|| format!("0x{o:02x}")))
                         .collect();
                     *values.borrow_mut() = opts.clone();
                     row.set_model(Some(&gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>())));
@@ -194,8 +200,8 @@ impl Ui {
                 row.set_selected(i as u32);
             }
         }
-        let model = s.model.as_deref().unwrap_or("Auriculares");
-        self.fw.set_title(&format!("{model} Versión"));
+        let model = s.model.as_deref().map(|m| m.to_string()).unwrap_or_else(|| t!("Headphones").into_owned());
+        self.fw.set_title(t!("%{model} firmware", model = model).as_ref());
         self.fw.set_subtitle(s.firmware.as_deref().unwrap_or("—"));
         self.syncing.set(false);
     }
@@ -223,9 +229,16 @@ fn scale_row(group: &adw::PreferencesGroup, title: &str, lo: f64, hi: f64) -> gt
     scale
 }
 
-fn combo_row(group: &adw::PreferencesGroup, title: &str, options: &[(u8, &str)]) -> (adw::ComboRow, RefCell<Vec<u8>>) {
-    let labels: Vec<&str> = options.iter().map(|(_, l)| *l).collect();
-    let row = adw::ComboRow::builder().title(title).model(&gtk::StringList::new(&labels)).build();
+fn combo_row(
+    group: &adw::PreferencesGroup,
+    title: &str,
+    options: &[(u8, &'static str)],
+) -> (adw::ComboRow, RefCell<Vec<u8>>) {
+    let labels: Vec<String> = options.iter().map(|(_, l)| t!(*l).to_string()).collect();
+    let row = adw::ComboRow::builder()
+        .title(title)
+        .model(&gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>()))
+        .build();
     group.add(&row);
     (row, RefCell::new(options.iter().map(|(id, _)| *id).collect()))
 }
@@ -262,53 +275,59 @@ fn build_ui(app: &adw::Application) {
     toast.set_child(Some(&page));
 
     // Live monitor
-    let g = group(&page, "Estado", None);
-    let status = adw::ActionRow::builder().title("Desconectado").subtitle("Esperando auriculares…").build();
+    let g = group(&page, t!("Status").as_ref(), None);
+    let status = adw::ActionRow::builder()
+        .title(t!("Disconnected").to_string())
+        .subtitle(t!("Waiting for headphones…").to_string())
+        .build();
     status.add_prefix(&gtk::Image::builder().icon_name("audio-headphones-symbolic").pixel_size(32).build());
     g.add(&status);
-    let battery = adw::ActionRow::builder().title("Batería").build();
+    let battery = adw::ActionRow::builder().title(t!("Battery").to_string()).build();
     let battery_bar =
         gtk::LevelBar::builder().min_value(0.0).max_value(100.0).valign(gtk::Align::Center).width_request(120).build();
     battery.add_suffix(&battery_bar);
     g.add(&battery);
-    let codec = adw::ActionRow::builder().title("Códec").build();
+    let codec = adw::ActionRow::builder().title(t!("Codec").to_string()).build();
     g.add(&codec);
 
     let mut groups = Vec::new();
     // Ambient sound control
-    let g = group(&page, "Control de sonido ambiental", None);
+    let g = group(&page, t!("Ambient sound control").as_ref(), None);
     let nc_toggle = adw::ToggleGroup::builder().valign(gtk::Align::Center).margin_top(8).margin_bottom(8).build();
     for (name, label) in NC_MODES {
-        nc_toggle.add(adw::Toggle::builder().name(name).label(label).build());
+        nc_toggle.add(adw::Toggle::builder().name(name).label(t!(label).to_string()).build());
     }
     let row = adw::PreferencesRow::new();
     row.set_child(Some(&nc_toggle));
     g.add(&row);
-    let amb_level = scale_row(&g, "Nivel de sonido ambiente", 1.0, f64::from(protocol::AMBIENT_LEVEL_MAX));
-    let amb_voice = adw::SwitchRow::builder().title("Enfocar en la voz").build();
+    let amb_level = scale_row(&g, t!("Ambient sound level").as_ref(), 1.0, f64::from(protocol::AMBIENT_LEVEL_MAX));
+    let amb_voice = adw::SwitchRow::builder().title(t!("Focus on voice").to_string()).build();
     g.add(&amb_voice);
     groups.push(g);
 
     // Speak-to-chat
-    let g = group(&page, "Hablar para chatear", None);
+    let g = group(&page, t!("Speak to chat").as_ref(), None);
     let stc = adw::SwitchRow::builder()
-        .title("Hablar para chatear")
-        .subtitle("Empieza a hablar con los auriculares puestos para iniciar una conversación")
+        .title(t!("Speak to chat").to_string())
+        .subtitle(t!("Start talking with the headphones on to start a conversation").to_string())
         .build();
     g.add(&stc);
-    let (stc_sens, stc_sens_values) = combo_row(&g, "Sensibilidad de detección de voz", protocol::STC_SENSITIVITY);
-    let (stc_time, stc_time_values) = combo_row(&g, "Tiempo hasta que finaliza el modo", protocol::STC_TIMEOUT);
+    let (stc_sens, stc_sens_values) =
+        combo_row(&g, t!("Voice detection sensitivity").as_ref(), protocol::STC_SENSITIVITY);
+    let (stc_time, stc_time_values) = combo_row(&g, t!("Time until the mode ends").as_ref(), protocol::STC_TIMEOUT);
     groups.push(g);
 
     // Sound quality: band 0 is Clear Bass; show it after the bands
     let g = group(
         &page,
-        "Calidad de sonido / volumen",
-        Some("Las bandas se pueden editar en Manual, Personalizado 1 y Personalizado 2 (−10 a +10)"),
+        t!("Sound quality / volume").as_ref(),
+        Some(t!("Bands can be edited in Manual, Custom 1 and Custom 2 (−10 to +10)").as_ref()),
     );
-    let (eq_preset, eq_preset_values) = combo_row(&g, "Ecualizador", protocol::EQ_PRESETS);
-    let find_eq =
-        adw::ButtonRow::builder().title("Encontrar su ecualizador").start_icon_name("audio-speakers-symbolic").build();
+    let (eq_preset, eq_preset_values) = combo_row(&g, t!("Equalizer").as_ref(), protocol::EQ_PRESETS);
+    let find_eq = adw::ButtonRow::builder()
+        .title(t!("Find your equalizer").to_string())
+        .start_icon_name("audio-speakers-symbolic")
+        .build();
     g.add(&find_eq);
     // drop-downs instead of sliders: scrolling the page must never change a band
     let levels: Vec<String> = (-10..=10).map(|v: i32| if v > 0 { format!("+{v}") } else { v.to_string() }).collect();
@@ -325,77 +344,90 @@ fn build_ui(app: &adw::Application) {
     groups.push(g);
 
     // Connection
-    let g = group(&page, "Conexión", None);
-    let multipoint = adw::SwitchRow::builder().title("Conectar a 2 dispositivos simultáneamente").build();
+    let g = group(&page, t!("Connection").as_ref(), None);
+    let multipoint = adw::SwitchRow::builder().title(t!("Connect to 2 devices simultaneously").to_string()).build();
     g.add(&multipoint);
-    let (conn_mode, conn_values) = combo_row(&g, "Calidad de conexión Bluetooth", protocol::CONNECTION_MODE);
+    let (conn_mode, conn_values) =
+        combo_row(&g, t!("Bluetooth connection quality").as_ref(), protocol::CONNECTION_MODE);
     groups.push(g);
 
     // Controls
-    let g = group(&page, "Controles", None);
-    let (nc_button, nc_values) = combo_row(&g, "Ajustes de operación [NC/AMB]", protocol::NC_AMB_BUTTON);
-    let touch = adw::SwitchRow::builder().title("Panel de control con sensor táctil").build();
+    let g = group(&page, t!("Controls").as_ref(), None);
+    let (nc_button, nc_values) = combo_row(&g, t!("Button behaviour [NC/AMB]").as_ref(), protocol::NC_AMB_BUTTON);
+    let touch = adw::SwitchRow::builder().title(t!("Touch sensor control panel").to_string()).build();
     g.add(&touch);
-    let pause = adw::SwitchRow::builder().title("Se detiene al quitarse los auriculares").build();
+    let pause = adw::SwitchRow::builder().title(t!("Pause when the headphones are taken off").to_string()).build();
     g.add(&pause);
     groups.push(g);
 
     // Button taps: the headset handles them itself and does not tell the computer
     let g = group(
         &page,
-        "Acción de botón rápido",
-        Some("Qué hacen los auriculares al tocar dos o tres veces el botón [NC/AMB]"),
+        t!("Quick button action").as_ref(),
+        Some(t!("What the headphones do on a double or triple tap of the [NC/AMB] button").as_ref()),
     );
-    let (tap2, tap2_values) = combo_row(&g, "Doble toque en los auriculares", protocol::BUTTON_FUNCTIONS);
-    let (tap3, tap3_values) = combo_row(&g, "Triple toque en los auriculares", protocol::BUTTON_FUNCTIONS);
+    let (tap2, tap2_values) = combo_row(&g, t!("Double tap on the headphones").as_ref(), protocol::BUTTON_FUNCTIONS);
+    let (tap3, tap3_values) = combo_row(&g, t!("Triple tap on the headphones").as_ref(), protocol::BUTTON_FUNCTIONS);
     groups.push(g);
 
     // Power
-    let g = group(&page, "Energía / Batería", None);
-    let (apo, apo_values) = combo_row(&g, "Apagado automático", protocol::AUTO_POWER_OFF);
-    let power_off =
-        adw::ButtonRow::builder().title("Apagar auriculares").start_icon_name("system-shutdown-symbolic").build();
+    let g = group(&page, t!("Power / Battery").as_ref(), None);
+    let (apo, apo_values) = combo_row(&g, t!("Automatic power off").as_ref(), protocol::AUTO_POWER_OFF);
+    let power_off = adw::ButtonRow::builder()
+        .title(t!("Power off headphones").to_string())
+        .start_icon_name("system-shutdown-symbolic")
+        .build();
     power_off.add_css_class("destructive-action");
     g.add(&power_off);
     groups.push(g);
 
     // GNOME Shell extension: what the top bar and the card show (stored by the daemon)
-    let g = group(&page, "Widget de GNOME", Some("Elige qué se ve en la barra superior y en la tarjeta del widget"));
-    let icon_labels: Vec<&str> = PANEL_ICONS.iter().map(|(_, l)| *l).collect();
-    let panel_icon =
-        adw::ComboRow::builder().title("Icono en la barra superior").model(&gtk::StringList::new(&icon_labels)).build();
+    let g = group(
+        &page,
+        t!("GNOME widget").as_ref(),
+        Some(t!("Choose what appears in the top bar and on the widget card").as_ref()),
+    );
+    let icon_labels: Vec<String> = PANEL_ICONS.iter().map(|(_, l)| t!(*l).to_string()).collect();
+    let panel_icon = adw::ComboRow::builder()
+        .title(t!("Top-bar icon").to_string())
+        .model(&gtk::StringList::new(&icon_labels.iter().map(String::as_str).collect::<Vec<_>>()))
+        .build();
     g.add(&panel_icon);
     let mut widget_switches = Vec::new();
     for (key, title) in [
-        ("panel_show_icon", "Mostrar el icono"),
-        ("panel_show_percent", "Mostrar el porcentaje de batería"),
-        ("panel_show_battery_icon", "Mostrar el icono de batería"),
-        ("widget_show_battery", "Tarjeta: batería"),
-        ("widget_show_noise", "Tarjeta: control de ruido"),
-        ("widget_show_speak_to_chat", "Tarjeta: hablar para chatear"),
-        ("widget_show_equalizer", "Tarjeta: ecualizador"),
-        ("widget_show_power", "Tarjeta: apagar auriculares"),
-        ("widget_quick_settings", "Botón en Ajustes rápidos"),
+        ("panel_show_icon", "Show the icon"),
+        ("panel_show_percent", "Show the battery percentage"),
+        ("panel_show_battery_icon", "Show the battery icon"),
+        ("widget_show_battery", "Card: battery"),
+        ("widget_show_noise", "Card: noise control"),
+        ("widget_show_speak_to_chat", "Card: speak to chat"),
+        ("widget_show_equalizer", "Card: equalizer"),
+        ("widget_show_power", "Card: power off headphones"),
+        ("widget_quick_settings", "Quick Settings button"),
     ] {
-        let row = adw::SwitchRow::builder().title(title).build();
+        let row = adw::SwitchRow::builder().title(t!(title).to_string()).build();
         g.add(&row);
         widget_switches.push((row, key));
     }
     // not in `groups`: these settings live on this computer and work without headphones
 
     // System
-    let g = group(&page, "Sistema", None);
-    let fw = adw::ActionRow::builder().title("Versión").build();
+    let g = group(&page, t!("System").as_ref(), None);
+    let fw = adw::ActionRow::builder().title(t!("Firmware").to_string()).build();
     g.add(&fw);
-    let voice = adw::SwitchRow::builder().title("Notificación y guía de voz").build();
+    let voice = adw::SwitchRow::builder().title(t!("Notification and voice guidance").to_string()).build();
     g.add(&voice);
     let greeting = adw::SwitchRow::builder()
-        .title("Saludo de voz al empezar el día")
-        .subtitle("La primera vez que se conectan cada día dicen la fecha y la batería (en español)")
+        .title(t!("Voice greeting to start the day").to_string())
+        .subtitle(
+            t!("The first time they connect each day they say the date and the battery level (in Spanish)").to_string(),
+        )
         .build();
     g.add(&greeting);
-    let greeting_test =
-        adw::ButtonRow::builder().title("Probar saludo").start_icon_name("audio-volume-high-symbolic").build();
+    let greeting_test = adw::ButtonRow::builder()
+        .title(t!("Test greeting").to_string())
+        .start_icon_name("audio-volume-high-symbolic")
+        .build();
     g.add(&greeting_test);
     groups.push(g);
 
@@ -463,11 +495,11 @@ fn build_ui(app: &adw::Application) {
     let u = ui.clone();
     power_off.connect_activated(move |_| {
         let d = adw::AlertDialog::new(
-            Some("¿Apagar los auriculares?"),
-            Some("Para volver a usarlos tendrás que encenderlos con su botón."),
+            Some(t!("Power off the headphones?").as_ref()),
+            Some(t!("To use them again you will have to turn them on with their button.").as_ref()),
         );
-        d.add_response("cancel", "Cancelar");
-        d.add_response("off", "Apagar");
+        d.add_response("cancel", t!("Cancel").as_ref());
+        d.add_response("off", t!("Power off").as_ref());
         d.set_response_appearance("off", adw::ResponseAppearance::Destructive);
         d.set_close_response("cancel");
         let ui = u.clone();
@@ -517,13 +549,14 @@ fn build_ui(app: &adw::Application) {
         }
         Err(e) => {
             ui.apply(&State::default(), &json!({}));
-            ui.status.set_subtitle(&format!("Servicio no disponible: {}", e.message()));
+            ui.status.set_subtitle(t!("Service unavailable: %{err}", err = e.message()).as_ref());
         }
     }
     window.present();
 }
 
 fn main() -> glib::ExitCode {
+    init_locale();
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_activate(build_ui);
     app.run()

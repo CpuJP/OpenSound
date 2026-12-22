@@ -16,82 +16,78 @@ pub const AUTO_POWER_OFF: &[(u8, &str)] = &[
     (0x02, "60 min"),
     (0x03, "180 min"),
     (0x04, "15 min"),
-    (0x10, "Al quitarse los auriculares"),
-    (0x11, "No apagar"),
+    (0x10, "When the headphones are taken off"),
+    (0x11, "Do not power off"),
 ];
 /// Functions the [NC/AMB] button can cycle through (type 0x30).
-pub const NC_AMB_BUTTON: &[(u8, &str)] = &[
-    (0x01, "NC / Ambiente / Desactivado"),
-    (0x02, "NC / Ambiente"),
-    (0x03, "NC / Desactivado"),
-    (0x04, "Ambiente / Desactivado"),
-];
+pub const NC_AMB_BUTTON: &[(u8, &str)] =
+    &[(0x01, "NC / Ambient / Off"), (0x02, "NC / Ambient"), (0x03, "NC / Off"), (0x04, "Ambient / Off")];
 /// Speak-to-chat voice detection sensitivity.
-pub const STC_SENSITIVITY: &[(u8, &str)] = &[(0x00, "Automática"), (0x01, "Alta"), (0x02, "Baja")];
+pub const STC_SENSITIVITY: &[(u8, &str)] = &[(0x00, "Automatic"), (0x01, "High"), (0x02, "Low")];
 /// Time without speech before speak-to-chat ends.
 pub const STC_TIMEOUT: &[(u8, &str)] = &[
-    (0x00, "Corto (unos 5 s)"),
-    (0x01, "Estándar (unos 15 s)"),
-    (0x02, "Largo (unos 30 s)"),
-    (0x03, "No cerrar automáticamente"),
+    (0x00, "Short (about 5 s)"),
+    (0x01, "Standard (about 15 s)"),
+    (0x02, "Long (about 30 s)"),
+    (0x03, "Do not close automatically"),
 ];
 pub const CONNECTION_MODE: &[(u8, &str)] =
-    &[(0x00, "Prioridad a la calidad de sonido"), (0x01, "Prioridad a la conexión estable")];
+    &[(0x00, "Prioritize sound quality"), (0x01, "Prioritize stable connection")];
 pub const LANGUAGES: &[(u8, &str)] = &[
-    (0, "Indefinido"),
-    (1, "Inglés"),
-    (2, "Francés"),
-    (3, "Alemán"),
-    (4, "Español"),
-    (5, "Italiano"),
-    (6, "Portugués"),
-    (7, "Neerlandés"),
-    (8, "Sueco"),
-    (9, "Finlandés"),
-    (10, "Ruso"),
-    (11, "Japonés"),
-    (13, "Portugués (Brasil)"),
-    (15, "Coreano"),
-    (16, "Turco"),
-    (0xF0, "Chino"),
+    (0, "Undefined"),
+    (1, "English"),
+    (2, "French"),
+    (3, "German"),
+    (4, "Spanish"),
+    (5, "Italian"),
+    (6, "Portuguese"),
+    (7, "Dutch"),
+    (8, "Swedish"),
+    (9, "Finnish"),
+    (10, "Russian"),
+    (11, "Japanese"),
+    (13, "Portuguese (Brazil)"),
+    (15, "Korean"),
+    (16, "Turkish"),
+    (0xF0, "Chinese"),
 ];
 /// Equalizer presets the WH-1000XM5 offers (capability `51 00`).
 pub const EQ_PRESETS: &[(u8, &str)] = &[
-    (0x00, "Desactivado"),
-    (0x10, "Alegre"),
-    (0x11, "Emocionado"),
-    (0x12, "Suave"),
-    (0x13, "Relajado"),
-    (0x14, "Canto"),
-    (0x15, "Incremento de agudos"),
-    (0x16, "Incremento de graves"),
-    (0x17, "Locución"),
+    (0x00, "Off"),
+    (0x10, "Bright"),
+    (0x11, "Excited"),
+    (0x12, "Mellow"),
+    (0x13, "Relaxed"),
+    (0x14, "Vocal"),
+    (0x15, "Treble boost"),
+    (0x16, "Bass boost"),
+    (0x17, "Speech"),
     (0xA0, "Manual"),
-    (0xA1, "Personalizado 1"),
-    (0xA2, "Personalizado 2"),
+    (0xA1, "Custom 1"),
+    (0xA2, "Custom 2"),
 ];
 /// What a double or triple tap on the [NC/AMB] button does on the headset itself (type 0x0D).
-pub const BUTTON_FUNCTIONS: &[(u8, &str)] = &[(0x00, "Sin función"), (0x01, "Spotify")];
+pub const BUTTON_FUNCTIONS: &[(u8, &str)] = &[(0x00, "No function"), (0x01, "Spotify")];
 pub const EQ_BANDS: [&str; 6] = ["Clear Bass", "400", "1k", "2.5k", "6.3k", "16k"];
 /// Editable equalizer presets: custom and user 1..5.
 pub const CUSTOM_PRESETS: std::ops::RangeInclusive<u8> = 0xA0..=0xA5;
 pub const AMBIENT_LEVEL_MAX: u8 = 20;
 /// Alert message IDs: confirmations the headset asks for before disruptive changes.
 pub const ALERTS: &[(u8, &str)] = &[
-    (0x00, "Cambiar la calidad de conexión desconectará y reconectará los auriculares."),
-    (0x06, "Al cambiar la conexión a 2 dispositivos, los auriculares se reconectarán y LDAC no estará disponible."),
-    (0x07, "Al cambiar la conexión a 2 dispositivos, los auriculares se desconectarán y volverán a conectarse."),
-    (0x0A, "Si desactivas el panel táctil, no podrás usarlo para la música, las llamadas ni el asistente de voz."),
+    (0x00, "Changing the connection quality will disconnect and reconnect the headphones."),
+    (0x06, "Switching to 2 devices will reconnect the headphones and LDAC will not be available."),
+    (0x07, "Switching to 2 devices will disconnect and reconnect the headphones."),
+    (0x0A, "If you turn off the touch panel you will not be able to use it for music, calls or the voice assistant."),
     (
         0x0B,
-        "Si desactivas el panel táctil, no podrás usarlo para la música, las llamadas ni el asistente de voz. \
-         Los auriculares se reconectarán.",
+        "If you turn off the touch panel you will not be able to use it for music, calls or the voice assistant. \
+         The headphones will reconnect.",
     ),
-    (0x0C, "Se activará el panel táctil."),
-    (0x0D, "Se activará el panel táctil y los auriculares se reconectarán."),
-    (0x1C, "Con prioridad a la calidad de sonido, la conexión puede ser menos estable."),
-    (0x70, "Con 2 dispositivos conectados y LDAC, el sonido puede cortarse."),
-    (0x71, "Prioridad a la calidad de sonido con 2 dispositivos conectados puede provocar cortes."),
+    (0x0C, "The touch panel will be turned on."),
+    (0x0D, "The touch panel will be turned on and the headphones will reconnect."),
+    (0x1C, "With sound quality priority the connection may be less stable."),
+    (0x70, "With 2 devices connected and LDAC the sound may cut out."),
+    (0x71, "Sound quality priority with 2 devices connected may cause dropouts."),
 ];
 
 /// (data type, payload) queried right after connecting.
@@ -118,8 +114,8 @@ pub const INIT_QUERIES: &[(u8, &[u8])] = &[
     (DT_MDR2, &[0x46, 0x01]),      // voice guidance
 ];
 
-pub fn label(table: &[(u8, &'static str)], id: u8) -> Option<&'static str> {
-    table.iter().find(|(k, _)| *k == id).map(|(_, v)| *v)
+pub fn label(table: &[(u8, &'static str)], id: u8) -> Option<String> {
+    table.iter().find(|(k, _)| *k == id).map(|(_, v)| rust_i18n::t!(*v).to_string())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -239,7 +235,8 @@ pub fn parse(data_type: u8, p: &[u8], state: &mut State) -> bool {
             state.charging = Some(*charging == 1);
         }
         (DT_MDR, [0x13 | 0x15, 0x02, codec, ..]) => {
-            state.codec = Some(label(CODECS, *codec).map_or_else(|| format!("0x{codec:02x}"), str::to_owned));
+            state.codec =
+                Some(label(CODECS, *codec).as_deref().map_or_else(|| format!("0x{codec:02x}"), str::to_owned));
         }
         (DT_MDR, [0x67 | 0x69, 0x17, _, active, mode, voice, level, ..]) => {
             state.nc_mode = Some(match (*active, *mode) {
@@ -282,14 +279,15 @@ pub fn parse(data_type: u8, p: &[u8], state: &mut State) -> bool {
         }
         (DT_MDR, [0x27 | 0x29, 0x05, active, ..]) => state.auto_power_off = Some(*active),
         (DT_MDR, [0x99, 0x00, id, kind, ..]) => {
-            let text = label(ALERTS, *id)
-                .map_or_else(|| format!("Los auriculares piden confirmación (código {id})."), str::to_owned);
+            let text = label(ALERTS, *id).unwrap_or_else(|| {
+                rust_i18n::t!("The headphones ask for confirmation (code %{id}).", id = id).to_string()
+            });
             state.alert = Some(Alert { id: *id, confirm_only: *kind == 0, text });
         }
         (DT_MDR2, [0x47 | 0x49, 0x01, v, rest @ ..]) => {
             state.voice_guidance = Some(on(*v));
             if let Some(lang) = rest.first() {
-                state.voice_language = Some(label(LANGUAGES, *lang).map_or_else(|| lang.to_string(), str::to_owned));
+                state.voice_language = Some(label(LANGUAGES, *lang).unwrap_or_else(|| lang.to_string()));
             }
         }
         _ => {}
@@ -470,7 +468,7 @@ mod tests {
         assert_eq!(st.connection_mode, Some(0));
         assert_eq!(st.nc_amb_button, Some(2));
         assert_eq!(st.voice_guidance, Some(true));
-        assert_eq!(st.voice_language.as_deref(), Some("Español"));
+        assert_eq!(st.voice_language.as_deref(), Some("Spanish"));
     }
 
     #[test]
@@ -526,7 +524,7 @@ mod tests {
         let st = parsed(DT_MDR, "99 00 07 01");
         let alert = st.alert.clone().unwrap();
         assert_eq!((alert.id, alert.confirm_only), (7, false));
-        assert!(alert.text.contains("2 dispositivos"));
+        assert!(alert.text.contains("2 devices"));
         assert_eq!(build("alert_response", &json!(false), &st).unwrap(), (DT_MDR, hex("98 00 07 00")));
         assert_eq!(build("alert_response", &json!(true), &st).unwrap(), (DT_MDR, hex("98 00 07 01")));
     }

@@ -8,6 +8,78 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+// UI strings: the extension follows the system locale and falls back to English.
+// Keep in sync with /locales/*.json at the repository root.
+const STR = {
+    de: {
+        'Headphones': 'Kopfhörer',
+        'NC': 'Geräuschunterdr.',
+        'Ambient sound': 'Umgebungssound',
+        'Ambient': 'Umgebung',
+        'Off': 'Aus',
+        'Noise control': 'Geräuschsteuerung',
+        'Focus on voice': 'Auf Stimme konzentrieren',
+        'Equalizer': 'Equalizer',
+        'Previous equalizer': 'Vorheriger Equalizer',
+        'Next equalizer': 'Nächster Equalizer',
+        'Speak to chat': 'Sprechen zum Chatten',
+        'Activate': 'Aktivieren',
+        'Voice detection sensitivity': 'Empfindlichkeit der Spracherkennung',
+        'Time until it ends': 'Zeit bis zum Ende',
+        'Open OpenSound': 'OpenSound öffnen',
+        'Ambient sound level': 'Pegel des Umgebungssounds',
+        'Charging': 'Lädt',
+        'Battery': 'Akku',
+        'Power off headphones': 'Kopfhörer ausschalten',
+        'Press again to power off': 'Zum Ausschalten erneut drücken',
+        'Automatic': 'Automatisch',
+        'High': 'Hoch',
+        'Low': 'Niedrig',
+        'Never': 'Nie',
+        'Bright': 'Brillant', 'Excited': 'Begeistert', 'Mellow': 'Sanft', 'Relaxed': 'Entspannt',
+        'Vocal': 'Gesang', 'Treble boost': 'Höhenanhebung', 'Bass boost': 'Bassanhebung',
+        'Speech': 'Sprache', 'Manual': 'Manuell', 'Custom 1': 'Benutzerdefiniert 1', 'Custom 2': 'Benutzerdefiniert 2',
+    },
+    es: {
+        'Headphones': 'Auriculares',
+        'NC': 'Supresión',
+        'Ambient sound': 'Sonido ambiente',
+        'Ambient': 'Ambiente',
+        'Off': 'Desactivado',
+        'Noise control': 'Control de ruido',
+        'Focus on voice': 'Enfocar en la voz',
+        'Equalizer': 'Ecualizador',
+        'Previous equalizer': 'Ecualizador anterior',
+        'Next equalizer': 'Ecualizador siguiente',
+        'Speak to chat': 'Hablar para chatear',
+        'Activate': 'Activar',
+        'Voice detection sensitivity': 'Sensibilidad de detección de voz',
+        'Time until it ends': 'Tiempo hasta que finaliza',
+        'Open OpenSound': 'Abrir OpenSound',
+        'Ambient sound level': 'Nivel de sonido ambiente',
+        'Charging': 'Cargando',
+        'Battery': 'Batería',
+        'Power off headphones': 'Apagar auriculares',
+        'Press again to power off': 'Pulsa otra vez para apagar',
+        'Automatic': 'Automática',
+        'High': 'Alta',
+        'Low': 'Baja',
+        'Never': 'Nunca',
+        'Bright': 'Alegre', 'Excited': 'Emocionado', 'Mellow': 'Suave', 'Relaxed': 'Relajado',
+        'Vocal': 'Canto', 'Treble boost': 'Incremento de agudos', 'Bass boost': 'Incremento de graves',
+        'Speech': 'Locución', 'Manual': 'Manual', 'Custom 1': 'Personalizado 1', 'Custom 2': 'Personalizado 2',
+    },
+};
+const LANG = (() => {
+    for (const name of GLib.get_language_names()) {
+        const lang = name.split(/[-_.@]/)[0];
+        if (STR[lang])
+            return lang;
+    }
+    return 'en';
+})();
+const _ = str => (STR[LANG] && STR[LANG][str]) || str;
+
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -27,9 +99,9 @@ const IFACE = `
 const Proxy = Gio.DBusProxy.makeProxyWrapper(IFACE);
 // [mode, label, short label, icon]
 const MODES = [
-    ['nc', 'Supresión de ruido', 'Supresión', 'audio-volume-muted-symbolic'],
-    ['ambient', 'Sonido ambiente', 'Ambiente', 'audio-input-microphone-symbolic'],
-    ['off', 'Desactivado', 'Desactivado', 'action-unavailable-symbolic'],
+    ['nc', 'Noise cancelling', 'NC', 'audio-volume-muted-symbolic'],
+    ['ambient', 'Ambient sound', 'Ambient', 'audio-input-microphone-symbolic'],
+    ['off', 'Off', 'Off', 'action-unavailable-symbolic'],
 ];
 const ICON = 'audio-headphones-symbolic';
 const AMBIENT_MAX = 20;
@@ -40,18 +112,18 @@ const BATTERY_CRITICAL = 10;
 
 // Equalizer presets in protocol order: [id, name].
 const EQ_PRESETS = [
-    [0x00, 'Desactivado'], [0x10, 'Alegre'], [0x11, 'Emocionado'], [0x12, 'Suave'],
-    [0x13, 'Relajado'], [0x14, 'Canto'], [0x15, 'Incremento de agudos'],
-    [0x16, 'Incremento de graves'], [0x17, 'Locución'], [0xA0, 'Manual'],
-    [0xA1, 'Personalizado 1'], [0xA2, 'Personalizado 2'],
+    [0x00, 'Off'], [0x10, 'Bright'], [0x11, 'Excited'], [0x12, 'Mellow'],
+    [0x13, 'Relaxed'], [0x14, 'Vocal'], [0x15, 'Treble boost'],
+    [0x16, 'Bass boost'], [0x17, 'Speech'], [0xA0, 'Manual'],
+    [0xA1, 'Custom 1'], [0xA2, 'Custom 2'],
 ];
-const eqName = id => (EQ_PRESETS.find(p => p[0] === id) ?? [null, '—'])[1];
+const eqName = id => _(EQ_PRESETS.find(p => p[0] === id) ?? [null, '—'])[1];
 
 // Speak-to-chat options: [value, short label], in protocol byte order.
-const STC_SENSITIVITY = [[0, 'Auto'], [1, 'Alta'], [2, 'Baja']];
-const STC_TIMEOUT = [[0, '5 s'], [1, '15 s'], [2, '30 s'], [3, 'Nunca']];
+const STC_SENSITIVITY = [[0, 'Automatic'], [1, 'High'], [2, 'Low']];
+const STC_TIMEOUT = [[0, '5 s'], [1, '15 s'], [2, '30 s'], [3, 'Never']];
 
-const modeLabel = mode => (MODES.find(m => m[0] === mode) ?? [null, ''])[1];
+const modeLabel = mode => _((MODES.find(m => m[0] === mode) ?? [null, ''])[1]);
 
 function batteryIcon(level, charging) {
     if (charging && level >= 100)
@@ -79,7 +151,7 @@ function chipRow(ext, title, key, options) {
     const row = new St.BoxLayout({style_class: 'opensound-chips', x_expand: true});
     const buttons = new Map();
     for (const [value, label] of options) {
-        const button = new St.Button({label, style_class: 'opensound-chip', x_expand: true, can_focus: true});
+        const button = new St.Button({label: _(label), style_class: 'opensound-chip', x_expand: true, can_focus: true});
         button.connect('clicked', () => ext.set(key, value));
         buttons.set(value, button);
         row.add_child(button);
@@ -143,7 +215,7 @@ class PanelButton extends PanelMenu.Button {
         this._barItem = barItem;
 
         // Noise control: one card button per mode
-        this._noiseTitle = new PopupMenu.PopupSeparatorMenuItem('Control de ruido');
+        this._noiseTitle = new PopupMenu.PopupSeparatorMenuItem(_('Noise control'));
         this.menu.addMenuItem(this._noiseTitle);
         const modesItem = staticItem();
         const row = new St.BoxLayout({style_class: 'opensound-modes', x_expand: true});
@@ -171,12 +243,12 @@ class PanelButton extends PanelMenu.Button {
         this._slider.connect('notify::value', () =>
             (this._levelLabel.text = `${Math.round(this._slider.value * AMBIENT_MAX)}`));
         this.menu.addMenuItem(this._ambientItem);
-        this._voiceItem = new PopupMenu.PopupSwitchMenuItem('Voz enfocada', false);
+        this._voiceItem = new PopupMenu.PopupSwitchMenuItem(_('Focus on voice'), false);
         this._voiceItem.connect('toggled', (_i, on) => !this._syncing && ext.set('ambient_voice', on));
         this.menu.addMenuItem(this._voiceItem);
 
         // Equalizer: "< name >" steps through the presets the headset offers, wrapping around
-        this._eqTitle = new PopupMenu.PopupSeparatorMenuItem('Ecualizador');
+        this._eqTitle = new PopupMenu.PopupSeparatorMenuItem(_('Equalizer'));
         this.menu.addMenuItem(this._eqTitle);
         this._eqIds = EQ_PRESETS.map(p => p[0]);
         this._eqItem = staticItem();
@@ -201,25 +273,25 @@ class PanelButton extends PanelMenu.Button {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        eqRow.add_child(arrow('go-previous-symbolic', -1, 'Ecualizador anterior'));
+        eqRow.add_child(arrow('go-previous-symbolic', -1, _('Previous equalizer')));
         eqRow.add_child(this._eqLabel);
-        eqRow.add_child(arrow('go-next-symbolic', 1, 'Ecualizador siguiente'));
+        eqRow.add_child(arrow('go-next-symbolic', 1, _('Next equalizer')));
         this._eqItem.add_child(eqRow);
         this.menu.addMenuItem(this._eqItem);
 
         // Speak-to-chat: switch plus its options, shown while enabled
-        this._stcTitle = new PopupMenu.PopupSeparatorMenuItem('Hablar para chatear');
+        this._stcTitle = new PopupMenu.PopupSeparatorMenuItem(_('Speak to chat'));
         this.menu.addMenuItem(this._stcTitle);
-        this._stcItem = new PopupMenu.PopupSwitchMenuItem('Activar', false);
+        this._stcItem = new PopupMenu.PopupSwitchMenuItem(_('Activate'), false);
         this._stcItem.connect('toggled', (_i, on) => !this._syncing && ext.set('speak_to_chat', on));
         this.menu.addMenuItem(this._stcItem);
-        this._stcSensitivity = chipRow(ext, 'Sensibilidad de detección de voz', 'speak_to_chat_sensitivity', STC_SENSITIVITY);
-        this._stcTimeout = chipRow(ext, 'Tiempo hasta que finaliza', 'speak_to_chat_timeout', STC_TIMEOUT);
+        this._stcSensitivity = chipRow(ext, _('Voice detection sensitivity'), 'speak_to_chat_sensitivity', STC_SENSITIVITY);
+        this._stcTimeout = chipRow(ext, _('Time until it ends'), 'speak_to_chat_timeout', STC_TIMEOUT);
         this.menu.addMenuItem(this._stcSensitivity.item);
         this.menu.addMenuItem(this._stcTimeout.item);
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction('Abrir OpenSound', () => ext.openApp(), 'emblem-system-symbolic');
+        this.menu.addAction(_('Open OpenSound'), () => ext.openApp(), 'emblem-system-symbolic');
 
         // Power off asks for a second click instead of a dialog, so the menu stays open.
         const powerItem = staticItem();
@@ -251,7 +323,7 @@ class PanelButton extends PanelMenu.Button {
     _arm() {
         this._armed = true;
         this._power.checked = true;
-        this._powerLabel.text = 'Pulsa otra vez para apagar';
+        this._powerLabel.text = _('Press again to power off');
         this._armTimeout = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, () => {
             this._armTimeout = 0;
             this._disarm();
@@ -265,7 +337,7 @@ class PanelButton extends PanelMenu.Button {
         this._armTimeout = 0;
         this._armed = false;
         this._power.checked = false;
-        this._powerLabel.text = 'Apagar auriculares';
+        this._powerLabel.text = _('Power off headphones');
     }
 
     update(s) {
@@ -297,11 +369,11 @@ class PanelButton extends PanelMenu.Button {
         const noise = show('widget_show_noise');
         this._noiseTitle.visible = this._modesItem.visible = noise;
         this._powerItem.visible = show('widget_show_power');
-        this._title.text = s.model || s.name || 'Auriculares';
+        this._title.text = s.model || s.name || _('Headphones');
         this._subtitle.text = [s.codec, modeLabel(s.nc_mode)].filter(Boolean).join(' · ');
         this._batteryLabel.text = known ? `${level}%` : '—';
         this._batteryIcon.icon_name = batteryIcon(level ?? 0, s.charging);
-        this._chargingLabel.text = s.charging ? 'Cargando' : 'Batería';
+        this._chargingLabel.text = s.charging ? _('Charging') : _('Battery');
         this._bar.value = (level ?? 0) / 100;
         if (known && level <= BATTERY_LOW && !s.charging)
             this._bar.add_style_class_name('low');
@@ -344,7 +416,7 @@ class PanelButton extends PanelMenu.Button {
 const HeadphonesToggle = GObject.registerClass(
 class HeadphonesToggle extends QuickSettings.QuickMenuToggle {
     _init(ext) {
-        super._init({title: 'Auriculares', iconName: ICON, toggleMode: false});
+        super._init({title: _('Headphones'), iconName: ICON, toggleMode: false});
         this._lastOn = 'nc';
         this.menu.setHeader(ICON, 'OpenSound');
 
@@ -356,7 +428,7 @@ class HeadphonesToggle extends QuickSettings.QuickMenuToggle {
             this.menu.addMenuItem(item);
         }
 
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Nivel de sonido ambiente'));
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Ambient sound level')));
         const sliderItem = new PopupMenu.PopupBaseMenuItem({activate: false});
         this._slider = ambientSlider(ext, this);
         sliderItem.add_child(this._slider);
@@ -365,7 +437,7 @@ class HeadphonesToggle extends QuickSettings.QuickMenuToggle {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._info = new PopupMenu.PopupMenuItem('', {reactive: false});
         this.menu.addMenuItem(this._info);
-        this.menu.addAction('Abrir OpenSound', () => ext.openApp());
+        this.menu.addAction(_('Open OpenSound'), () => ext.openApp());
 
         this.connect('clicked', () => {
             const mode = this._state?.nc_mode;
@@ -378,7 +450,7 @@ class HeadphonesToggle extends QuickSettings.QuickMenuToggle {
         this.visible = !!s.connected && s.widget_quick_settings !== false;
         if (!s.connected)
             return;
-        this.title = s.model || s.name || 'Auriculares';
+        this.title = s.model || s.name || _('Headphones');
         const mode = s.nc_mode;
         if (mode && mode !== 'off')
             this._lastOn = mode;

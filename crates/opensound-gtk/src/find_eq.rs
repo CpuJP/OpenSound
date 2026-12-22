@@ -12,17 +12,18 @@ use gtk::glib;
 use serde_json::json;
 
 use super::Ui;
+use rust_i18n::t;
 
 /// (title, what changes, weight of each band in protocol order: Clear Bass, 400, 1k, 2.5k, 6.3k, 16k)
 const STEPS: [(&str, &str, [f64; 6]); 5] = [
-    ("Graves", "El cuerpo y la pegada de los graves", [1.0, 0.6, 0.0, 0.0, 0.0, 0.0]),
-    ("Medios graves", "La calidez de los instrumentos y las voces graves", [0.3, 1.0, 0.5, 0.0, 0.0, 0.0]),
-    ("Medios", "La claridad de las voces", [0.0, 0.3, 1.0, 0.6, 0.0, 0.0]),
-    ("Presencia", "El detalle y la cercanía", [0.0, 0.0, 0.2, 1.0, 0.6, 0.2]),
-    ("Agudos", "El brillo y el aire", [0.0, 0.0, 0.0, 0.3, 0.8, 1.0]),
+    ("Bass", "Body and punch of the bass", [1.0, 0.6, 0.0, 0.0, 0.0, 0.0]),
+    ("Low mids", "Warmth of instruments and low voices", [0.3, 1.0, 0.5, 0.0, 0.0, 0.0]),
+    ("Mids", "Clarity of voices", [0.0, 0.3, 1.0, 0.6, 0.0, 0.0]),
+    ("Presence", "Detail and closeness", [0.0, 0.0, 0.2, 1.0, 0.6, 0.2]),
+    ("Treble", "Brightness and air", [0.0, 0.0, 0.0, 0.3, 0.8, 1.0]),
 ];
 const AMOUNTS: [f64; 5] = [-6.0, -3.0, 0.0, 3.0, 6.0];
-const TARGETS: [(u8, &str); 2] = [(0xA1, "Personalizado 1"), (0xA2, "Personalizado 2")];
+const TARGETS: [(u8, &str); 2] = [(0xA1, "Custom 1"), (0xA2, "Custom 2")];
 const LABELS: [&str; 5] = ["A", "B", "C", "D", "E"];
 
 /// A shuffled order of the five amounts: stride 1..4 is coprime with 5, so every amount appears once.
@@ -85,19 +86,18 @@ impl Run {
     fn intro(self: &Rc<Self>) {
         let page = adw::StatusPage::builder()
             .icon_name("audio-speakers-symbolic")
-            .title("Encuentra tu sonido")
-            .description(
-                "Pon música que te guste y escúchala con los auriculares puestos. En cinco pasos \
-                 elige la versión que mejor te suene; el resultado se guarda como ajuste personalizado.",
-            )
+            .title(t!("Find your sound").to_string())
+            .description(t!(
+                "Play music you like and listen with the headphones on. In five steps choose the version that sounds best; the result is saved as a custom setting."
+            ).to_string())
             .build();
         let body = gtk::Box::new(gtk::Orientation::Vertical, 18);
         let targets = adw::ToggleGroup::builder().halign(gtk::Align::Center).build();
         for (id, label) in TARGETS {
-            targets.add(adw::Toggle::builder().name(id.to_string()).label(label).build());
+            targets.add(adw::Toggle::builder().name(id.to_string()).label(t!(label).to_string()).build());
         }
         targets.set_active_name(Some(&TARGETS[0].0.to_string()));
-        let start = gtk::Button::builder().label("Empezar").halign(gtk::Align::Center).build();
+        let start = gtk::Button::builder().label(t!("Start").to_string()).halign(gtk::Align::Center).build();
         start.add_css_class("pill");
         start.add_css_class("suggested-action");
         body.append(&gtk::Label::new(Some("Guardar el resultado en")));
@@ -129,7 +129,7 @@ impl Run {
             }
             tries.set(tries.get() + 1);
             if tries.get() > 30 {
-                r.ui.toast.add_toast(adw::Toast::new("Los auriculares no cambiaron de ecualizador"));
+                r.ui.toast.add_toast(adw::Toast::new(t!("The headphones did not change equalizer").as_ref()));
                 r.dialog.close();
                 return glib::ControlFlow::Break;
             }
@@ -164,11 +164,20 @@ impl Run {
             dots.append(&dot);
         }
         body.append(&dots);
-        let heading = gtk::Label::new(Some(&format!("Paso {} de {}: {title}", n + 1, STEPS.len())));
+        let heading = gtk::Label::new(Some(
+            t!("Step %{n} of %{total}: %{title}", n = n + 1, total = STEPS.len(), title = t!(title).to_string())
+                .as_ref(),
+        ));
         heading.add_css_class("title-2");
         body.append(&heading);
         let hint = gtk::Label::builder()
-            .label(format!("{description}. Escucha las cinco versiones (A a E) y elige la que más te guste."))
+            .label(
+                t!(
+                    "%{description}. Listen to the five versions (A to E) and choose the one you like most.",
+                    description = t!(description).to_string()
+                )
+                .to_string(),
+            )
             .wrap(true)
             .justify(gtk::Justification::Center)
             .build();
@@ -183,7 +192,7 @@ impl Run {
         options.set_active(gtk::INVALID_LIST_POSITION);
         body.append(&options);
         let next = gtk::Button::builder()
-            .label(if n + 1 == STEPS.len() { "Terminar" } else { "Siguiente" })
+            .label(if n + 1 == STEPS.len() { t!("Finish").into_owned() } else { t!("Next").into_owned() })
             .halign(gtk::Align::Center)
             .sensitive(false)
             .build();
@@ -191,7 +200,7 @@ impl Run {
         next.add_css_class("suggested-action");
         let buttons = gtk::Box::builder().spacing(12).halign(gtk::Align::Center).build();
         if n > 0 {
-            let previous = gtk::Button::builder().label("Atrás").build();
+            let previous = gtk::Button::builder().label(t!("Back").to_string()).build();
             previous.add_css_class("pill");
             let r = self.clone();
             previous.connect_clicked(move |_| r.step(n - 1));
@@ -231,10 +240,12 @@ impl Run {
         let name = TARGETS.iter().find(|(id, _)| *id == self.target.get()).map_or("", |(_, l)| *l);
         let page = adw::StatusPage::builder()
             .icon_name("object-select-symbolic")
-            .title("¡Listo!")
-            .description(format!("Tu ecualizador quedó guardado en {name} y ya está activo."))
+            .title(t!("Done!").to_string())
+            .description(
+                t!("Your equalizer was saved to %{name} and is now active.", name = name.to_string()).to_string(),
+            )
             .build();
-        let close = gtk::Button::builder().label("Cerrar").halign(gtk::Align::Center).build();
+        let close = gtk::Button::builder().label(t!("Close").to_string()).halign(gtk::Align::Center).build();
         close.add_css_class("pill");
         page.set_child(Some(&close));
         self.page(&page);

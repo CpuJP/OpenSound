@@ -24,6 +24,15 @@ Los cambios hechos en los auriculares, por ejemplo con los botones, se ven al in
 
 **Probado con:** WH-1000XM5, firmware 2.5.1. Otros modelos con el mismo protocolo pueden funcionar en parte.
 
+## Localización
+
+La aplicación, las notificaciones del demonio y la extensión de GNOME Shell
+siguen el idioma del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`) y usan inglés
+como respaldo. Idiomas disponibles: inglés, español y alemán. Las traducciones
+están en `locales/*.json` (la extensión lleva su propia copia de los mismos
+textos); para añadir un idioma, añade un archivo y regístralo en
+`opensound_core::detect_locale`.
+
 ## Requisitos
 
 - Linux con BlueZ, sesión de usuario de systemd, GTK 4 y libadwaita ≥ 1.7. Sirven Fedora 42+, Debian 13, Ubuntu 25.04+ y Arch Linux.
