@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- The app, the battery notifications and the GNOME Shell extension follow the system language: English, Spanish or German. Other languages show English. The spoken greeting stays in Spanish. Contributed by [@Cyb3rDudu](https://github.com/Cyb3rDudu) in [#1](https://github.com/CpuJP/OpenSound/pull/1).
+
+### Fixed
+
+- `install.sh` and `uninstall.sh` no longer delete the Piper voice in `~/.local/share/opensound/piper`.
+- The daemon no longer stays "connected" to a dead link when the headphones drop the connection while it is being set up.
+- When the headphones do not acknowledge a change, the daemon logs it and the app and the extension go back to the previous value.
+- `ambient_level` rejects `0`; the headphones use 1 to 20.
+
+### Removed
+
+- The unused fallback to the MDR v1 service, a different protocol that OpenSound does not speak.
+
 ## [0.5.1] - 2026-11-03
 
 ### Added

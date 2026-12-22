@@ -29,23 +29,16 @@ pub struct Link {
 }
 
 impl Link {
-    /// Finds the control channel through SDP and connects. `on_message` runs on the reader thread;
-    /// `on_close` runs once when the link drops.
-    pub fn connect(
-        addr: &str,
-        on_message: impl Fn(u8, Vec<u8>) + Send + 'static,
-        on_close: impl FnOnce() + Send + 'static,
-    ) -> io::Result<Arc<Link>> {
-        let channel = match bt::sdp_rfcomm_channel(addr, &bt::UUID_V2)? {
-            Some(c) => c,
-            None => bt::sdp_rfcomm_channel(addr, &bt::UUID_V1)?
-                .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "MDR service not found on device"))?,
-        };
-        Ok(Self::start(bt::rfcomm_connect(addr, channel)?, on_message, on_close))
+    /// Finds the control channel through SDP and opens the socket for `start`.
+    pub fn open(addr: &str) -> io::Result<File> {
+        let channel = bt::sdp_rfcomm_channel(addr, &bt::UUID_V2)?
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "MDR service not found on device"))?;
+        bt::rfcomm_connect(addr, channel)
     }
 
-    /// Runs the protocol over an already connected stream socket.
-    fn start(
+    /// Runs the protocol over an already connected stream socket. `on_message` runs on the reader
+    /// thread; `on_close` runs once when the link drops.
+    pub fn start(
         sock: File,
         on_message: impl Fn(u8, Vec<u8>) + Send + 'static,
         on_close: impl FnOnce() + Send + 'static,

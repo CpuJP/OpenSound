@@ -91,7 +91,7 @@ curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/cla
 curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json
 ```
 
-Then press **Probar saludo** in the app (System section). To try another voice from the [Piper voice list](https://huggingface.co/rhasspy/piper-voices), keep a single `.onnx` file and its `.onnx.json` in that folder. Each voice has its own license, listed in its model card. To go back to `spd-say`, delete the folder.
+Then press **Test greeting** in the app (System section). To try another voice from the [Piper voice list](https://huggingface.co/rhasspy/piper-voices), keep a single `.onnx` file and its `.onnx.json` in that folder. Each voice has its own license, listed in its model card. To go back to `spd-say`, delete the folder.
 
 ## Architecture
 
@@ -133,7 +133,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Do **not** commit third-party proprietar
 
 ## Known limitations
 
-- The UI is currently in Spanish only. Translations are welcome.
+- The UI is available in English, Spanish and German. The spoken greeting is in Spanish only. Translations are welcome.
 - Changing the voice guidance language is not supported, because it requires a firmware package download.
 - Firmware updates are not supported and will not be added.
 - Turning off the touch panel makes the headphones unassign the voice assistant. OpenSound cannot assign it again.

@@ -13,6 +13,7 @@ import St from 'gi://St';
 const STR = {
     de: {
         'Headphones': 'Kopfhörer',
+        'Noise cancelling': 'Geräuschunterdrückung',
         'NC': 'Geräuschunterdr.',
         'Ambient sound': 'Umgebungssound',
         'Ambient': 'Umgebung',
@@ -42,6 +43,7 @@ const STR = {
     },
     es: {
         'Headphones': 'Auriculares',
+        'Noise cancelling': 'Supresión de ruido',
         'NC': 'Supresión',
         'Ambient sound': 'Sonido ambiente',
         'Ambient': 'Ambiente',
@@ -117,7 +119,7 @@ const EQ_PRESETS = [
     [0x16, 'Bass boost'], [0x17, 'Speech'], [0xA0, 'Manual'],
     [0xA1, 'Custom 1'], [0xA2, 'Custom 2'],
 ];
-const eqName = id => _(EQ_PRESETS.find(p => p[0] === id) ?? [null, '—'])[1];
+const eqName = id => _((EQ_PRESETS.find(p => p[0] === id) ?? [null, '—'])[1]);
 
 // Speak-to-chat options: [value, short label], in protocol byte order.
 const STC_SENSITIVITY = [[0, 'Automatic'], [1, 'High'], [2, 'Low']];

@@ -34,6 +34,11 @@
     <display_length compare="ge">360</display_length>
   </requires>
   <releases>
+    <release version="0.6.0" date="2026-12-22">
+      <description>
+        <p>The app, the notifications and the GNOME Shell extension follow the system language: English, Spanish or German. Fixes for the connection and for the installer, which deleted the Piper voice.</p>
+      </description>
+    </release>
     <release version="0.5.1" date="2026-11-03">
       <description>
         <p>The GNOME Shell extension supports GNOME Shell 51.</p>

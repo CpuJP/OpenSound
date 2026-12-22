@@ -17,8 +17,8 @@ else
     SRC=target/release
 fi
 
-# Remove files left by version 0.1.x.
-rm -rf "$DATA/opensound" "$DATA/applications/io.github.cpujp.OpenSound.desktop"
+# Remove files left by version 0.1.x. $DATA/opensound/piper is the user's own voice: keep it.
+rm -rf "$DATA/opensound/opensound" "$DATA/applications/io.github.cpujp.OpenSound.desktop"
 
 mkdir -p "$BIN" "$UNITS" "$DATA/applications" "$DATA/metainfo" "$DATA/dbus-1/services" "$DATA/gnome-shell/extensions/$UUID"
 install -m755 "$SRC/opensound" "$SRC/opensound-daemon" "$BIN/"
