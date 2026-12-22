@@ -10,10 +10,11 @@ rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/opensound.service"
 systemctl --user daemon-reload
 # make the session bus pick up the D-Bus activation file
 gdbus call --session -d org.freedesktop.DBus -o /org/freedesktop/DBus -m org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1 || true
-rm -rf "$DATA/opensound" "$DATA/gnome-shell/extensions/$UUID"
+rm -rf "$DATA/opensound/opensound" "$DATA/gnome-shell/extensions/$UUID"
 rm -f "$HOME/.local/bin/opensound" "$HOME/.local/bin/opensound-daemon" \
       "$DATA/applications/io.github.cpujp.OpenSound.App.desktop" \
       "$DATA/applications/io.github.cpujp.OpenSound.desktop" \
       "$DATA/metainfo/io.github.cpujp.OpenSound.App.metainfo.xml" \
       "$DATA/dbus-1/services/io.github.cpujp.OpenSound.service"
 echo "OpenSound uninstalled."
+[ ! -d "$DATA/opensound/piper" ] || echo "The Piper voice was kept in $DATA/opensound/piper; delete it if you no longer need it."

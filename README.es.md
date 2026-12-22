@@ -26,7 +26,7 @@ Los cambios hechos en los auriculares, por ejemplo con los botones, se ven al in
 
 ## Localización
 
-La aplicación, las notificaciones del demonio y la extensión de GNOME Shell
+La aplicación, las notificaciones del daemon y la extensión de GNOME Shell
 siguen el idioma del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`) y usan inglés
 como respaldo. Idiomas disponibles: inglés, español y alemán. Las traducciones
 están en `locales/*.json` (la extensión lleva su propia copia de los mismos
@@ -102,7 +102,7 @@ Los auriculares aceptan una sola conexión de control. El daemon es el único pr
 
 ## Limitaciones conocidas
 
-- Por ahora, la interfaz solo está en español.
+- La interfaz está en español, inglés y alemán. El saludo de voz solo está en español.
 - No permite cambiar el idioma de la guía de voz, porque requiere descargar un paquete de firmware.
 - No hay actualización de firmware.
 - Al desactivar el panel táctil, los auriculares quitan el asistente de voz asignado. OpenSound no puede volver a asignarlo.

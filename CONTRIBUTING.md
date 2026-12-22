@@ -12,7 +12,7 @@ Thanks for your interest in improving OpenSound. Bug reports, device reports, tr
 
 Open an issue using the bug report template, and include:
 
-- headphone model and firmware version (shown in the app under *Sistema*);
+- headphone model and firmware version (shown in the app under *System*);
 - distribution, GNOME version and how you installed OpenSound;
 - the daemon log: `journalctl --user -u opensound -n 100`.
 

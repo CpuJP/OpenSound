@@ -320,8 +320,8 @@ pub fn build(key: &str, value: &Value, state: &State) -> Result<(u8, Vec<u8>), S
             let level =
                 if key == "ambient_level" { as_u8(value)? } else { state.ambient_level.unwrap_or(AMBIENT_LEVEL_MAX) };
             let voice = if key == "ambient_voice" { as_bool(value)? } else { state.ambient_voice.unwrap_or(false) };
-            if level > AMBIENT_LEVEL_MAX {
-                return Err(format!("ambient_level must be 0..{AMBIENT_LEVEL_MAX}"));
+            if key == "ambient_level" && !(1..=AMBIENT_LEVEL_MAX).contains(&level) {
+                return Err(format!("ambient_level must be 1..{AMBIENT_LEVEL_MAX}"));
             }
             (
                 DT_MDR,
@@ -574,6 +574,7 @@ mod tests {
         assert!(build("nc_mode", &json!("loud"), &st).is_err());
         assert!(build("nc_mode", &json!(1), &st).is_err());
         assert!(build("ambient_level", &json!(21), &st).is_err());
+        assert!(build("ambient_level", &json!(0), &st).is_err());
         assert!(build("ambient_level", &json!(-1), &st).is_err());
         assert!(build("ambient_voice", &json!("yes"), &st).is_err());
     }

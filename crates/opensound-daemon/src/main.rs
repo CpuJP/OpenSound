@@ -8,6 +8,7 @@ mod link;
 mod settings;
 
 use std::collections::HashMap;
+use std::fs::File;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -123,26 +124,49 @@ impl Daemon {
     }
 
     fn connect(self: &Arc<Self>, address: &str, name: &str) {
+        match Link::open(address) {
+            Ok(sock) => self.attach(sock, address, name),
+            Err(e) => eprintln!("opensound: cannot connect to {address}: {e}"),
+        }
+    }
+
+    fn attach(self: &Arc<Self>, sock: File, address: &str, name: &str) {
         let (on_msg, on_close) = (self.clone(), self.clone());
-        let link = match Link::connect(address, move |dt, p| on_msg.on_message(dt, &p), move || on_close.on_close()) {
-            Ok(link) => link,
-            Err(e) => return eprintln!("opensound: cannot connect to {address}: {e}"),
-        };
-        *self.link.lock().unwrap() = Some(link.clone());
-        {
+        let link = {
+            // held until the state is set: if the link drops right away, on_close waits here and then clears both
+            let mut slot = self.link.lock().unwrap();
+            let link = Link::start(sock, move |dt, p| on_msg.on_message(dt, &p), move || on_close.on_close());
+            *slot = Some(link.clone());
             let mut st = self.state.lock().unwrap();
             st.connected = true;
             st.address = Some(address.to_owned());
             st.name = Some(name.to_owned());
-        }
+            link
+        };
         self.emit();
         for (dt, payload) in protocol::INIT_QUERIES {
-            if let Err(e) = link.send(*dt, payload) {
-                eprintln!("opensound: link error: {e}");
-                return link.close();
+            if !self.send(&link, *dt, payload) {
+                return;
             }
         }
         self.greet_once_a_day();
+    }
+
+    /// Sends one frame; returns false, and closes the link, when the socket fails.
+    fn send(&self, link: &Link, data_type: u8, payload: &[u8]) -> bool {
+        match link.send(data_type, payload) {
+            Ok(true) => {}
+            Ok(false) => {
+                eprintln!("opensound: the headphones did not acknowledge command {:02x}", payload[0]);
+                self.emit(); // the change was not applied: clients must go back to the known state
+            }
+            Err(e) => {
+                eprintln!("opensound: link error: {e}");
+                link.close();
+                return false;
+            }
+        }
+        true
     }
 
     /// The first connection or first wear of the day says hello with the date, like a phone does in the morning.
@@ -177,10 +201,7 @@ impl Daemon {
             let link = self.link.lock().unwrap().clone();
             match (job, link) {
                 (Ok((dt, payload)), Some(link)) => {
-                    if let Err(e) = link.send(dt, &payload) {
-                        eprintln!("opensound: link error: {e}");
-                        link.close();
-                    }
+                    self.send(&link, dt, &payload);
                 }
                 (Err(RecvTimeoutError::Disconnected), _) => return,
                 (_, None) => match find_headset(&system) {
@@ -343,6 +364,21 @@ mod tests {
         let (svc, jobs) = service(connected());
         svc.set("multipoint", "false").unwrap();
         assert_eq!(jobs.try_recv().unwrap(), (opensound_core::frame::DT_MDR, vec![0xD8, 0xD2, 0x00, 0x01]));
+    }
+
+    #[test]
+    fn a_link_that_drops_while_connecting_is_not_left_connected() {
+        for _ in 0..100 {
+            let (svc, _jobs) = service(State::default());
+            let (sock, peer) = std::os::unix::net::UnixStream::pair().unwrap();
+            drop(peer);
+            svc.0.attach(File::from(std::os::fd::OwnedFd::from(sock)), "33:33:33:33:33:33", "WH-1000XM5");
+            let deadline = std::time::Instant::now() + Duration::from_secs(2);
+            while svc.0.link.lock().unwrap().is_some() || svc.0.state.lock().unwrap().connected {
+                assert!(std::time::Instant::now() < deadline, "dead link kept as connected");
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        }
     }
 
     #[test]

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! "Encontrar su ecualizador": a blind listening test in five steps. Each step offers five versions
+//! "Find your equalizer": a blind listening test in five steps. Each step offers five versions
 //! of one frequency region (much less to much more) in random order; the picks add up to a custom curve
 //! that is written to one of the user presets while the music plays.
 
@@ -53,7 +53,7 @@ struct Run {
 }
 
 pub fn run(ui: &Rc<Ui>) {
-    let dialog = adw::Dialog::builder().title("Encontrar su ecualizador").content_width(440).build();
+    let dialog = adw::Dialog::builder().title(t!("Find your equalizer").to_string()).content_width(440).build();
     let view = adw::ToolbarView::new();
     view.add_top_bar(&adw::HeaderBar::new());
     let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::SlideLeft).build();
@@ -100,7 +100,7 @@ impl Run {
         let start = gtk::Button::builder().label(t!("Start").to_string()).halign(gtk::Align::Center).build();
         start.add_css_class("pill");
         start.add_css_class("suggested-action");
-        body.append(&gtk::Label::new(Some("Guardar el resultado en")));
+        body.append(&gtk::Label::new(Some(t!("Save the result to").as_ref())));
         body.append(&targets);
         body.append(&start);
         page.set_child(Some(&body));
@@ -242,7 +242,7 @@ impl Run {
             .icon_name("object-select-symbolic")
             .title(t!("Done!").to_string())
             .description(
-                t!("Your equalizer was saved to %{name} and is now active.", name = name.to_string()).to_string(),
+                t!("Your equalizer was saved to %{name} and is now active.", name = t!(name).to_string()).to_string(),
             )
             .build();
         let close = gtk::Button::builder().label(t!("Close").to_string()).halign(gtk::Align::Center).build();

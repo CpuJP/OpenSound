@@ -15,8 +15,9 @@ Everything is Rust (Cargo workspace), except the GNOME Shell extension, which mu
 - `crates/opensound-daemon/src/settings.rs`: settings stored on this computer (`~/.config/opensound/settings.json`): the daily spoken greeting and the GNOME Shell extension layout. They are merged into the state JSON and changed with the same `Set` method.
 - `crates/opensound-daemon/src/main.rs`: session D-Bus service `io.github.cpujp.OpenSound` (zbus). A single worker thread owns the link, polls BlueZ for a connected headset and sends queued frames. Methods: `GetState() → s`, `Set(s key, s value_json)`, signal `StateChanged(s)`.
 - `crates/opensound-gtk/src/main.rs`: GTK 4 / libadwaita app (`opensound`, app ID `io.github.cpujp.OpenSound.App`), a D-Bus client of the daemon.
-- `crates/opensound-gtk/src/find_eq.rs`: the "Encontrar su ecualizador" listening test.
+- `crates/opensound-gtk/src/find_eq.rs`: the "Find your equalizer" listening test.
 - `gnome-extension/opensound@cpujp.github.io/`: GNOME Shell 48–51 extension (ES modules), a D-Bus client of the daemon.
+- `locales/`: translation catalogs (English, Spanish, German) embedded in the binaries at compile time.
 - `data/`: systemd user unit, D-Bus activation file, desktop file and AppStream metainfo.
 - `packaging/`: Fedora spec and the RPM / tarball build scripts used by CI and releases.
 - `docs/PROTOCOL.md`: byte-level protocol reference. **Keep it in sync with `protocol.rs`.**
@@ -53,7 +54,7 @@ Only one daemon can own the link. Stop the installed one (`systemctl --user stop
 - Keep `opensound-core` free of I/O and of GTK, so it stays testable everywhere. Add a dependency only when the standard library or an existing crate cannot do the job.
 - Follow the surrounding style: small modules, no extra abstraction layers, and short comments that explain *why*.
 - Every source file starts with `// SPDX-License-Identifier: GPL-3.0-or-later` (`#` in shell, spec and TOML files).
-- The UI strings are in Spanish today. Keep new strings consistent with that until i18n (gettext) is added.
+- UI strings use English keys with `t!()` (rust-i18n). Add every new string to `locales/en.json`, `es.json` and `de.json`, and to the `STR` table of the extension when it uses it. Tests must not call `set_locale`, because it is global.
 - The GNOME extension must use the ES-module APIs of GNOME 45+ and clean up everything in `disable()`.
 
 ## Protocol rules (read before touching `protocol.rs`)
